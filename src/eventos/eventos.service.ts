@@ -38,4 +38,9 @@ export class EventosService {
     evento.cupos -= cantidad;
     return this.eventoRepository.save(evento);
   }
+
+  async restaurarCupos(evento: Evento, cantidad: number): Promise<Evento> {
+    evento.cupos += cantidad;
+    return this.eventoRepository.save(evento);
+  }
 }

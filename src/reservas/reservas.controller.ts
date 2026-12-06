@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -43,5 +52,26 @@ export class ReservasController {
   @ApiResponse({ status: 200, description: 'Lista completa de reservas' })
   findAll() {
     return this.reservasService.findAll();
+  }
+
+  @Patch(':id/cancelar')
+  @UseGuards(RolesGuard)
+  @Roles(Rol.USER, Rol.ADMIN)
+  @ApiOperation({ summary: 'Cancelar una reserva (propietario o ADMIN)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Reserva cancelada y cupos restaurados',
+  })
+  @ApiResponse({ status: 400, description: 'La reserva ya estaba cancelada' })
+  @ApiResponse({
+    status: 403,
+    description: 'No eres el propietario de la reserva ni ADMIN',
+  })
+  @ApiResponse({ status: 404, description: 'Reserva no encontrada' })
+  cancelar(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.reservasService.cancelar(id, user);
   }
 }
